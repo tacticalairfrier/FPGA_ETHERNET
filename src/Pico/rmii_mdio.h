@@ -25,10 +25,10 @@
 static char* specialtoks[] = { "pcr", "slm", "sps", "atn",
                             "imo", "ratn", "dpx", "cot",
                             "rfd", "pao", "cls", "cja",
-                            "psr", "cnp", "rmf", "sls",
-                            "ieee", "rpa", "r6a", "mode",
-                            "datn", "4b5", "rsi", "sde",
-                            "dbs", "dbc" };
+                            "ras", "psr", "cnp", "rmf",
+                            "sls","ieee", "rpa", "r6a",
+                            "mode", "4b5", "rsi",
+                            "sde", "dbs", "dbc" };
 //command tokens
 static char* commandtok[] = { "raww", "rawr", "spc", "reset", "powerdown", "powerup", "powercycle", "help" };
 //flag tokens 
@@ -56,9 +56,9 @@ static inline bool spc_ratn(void);
 static inline bool spc_dpx(bool sr);
 static inline bool spc_cot(bool sr);
 static inline bool spc_rfd(void);
-static inline bool spc_pao(void);
 static inline bool spc_cls(void);
 static inline bool spc_cja(void);
+static inline bool spc_ras(void);
 static inline bool spc_psr(void);
 static inline bool spc_cnp(void);
 static inline bool spc_rmf(bool sr);
@@ -67,7 +67,6 @@ static inline bool spc_ieee(void);
 static inline bool spc_rpa(void);
 static inline bool spc_r6a(void);
 static inline bool spc_mode(uint8_t mode);
-static inline bool spc_datn(void);
 static inline bool spc_4b5(bool sr);
 static inline bool spc_rsi(void);
 static inline bool spc_sde(bool sr);
@@ -275,9 +274,99 @@ static inline bool parsestring(char* cmdword) {
             return false;
         }
     }
-    // else if (!strcmp(tokens[0], commandtok[2])) { //special commands
+    else if (!strcmp(tokens[0], commandtok[2])) { //special commands
+        bool sr;
+        if (!strcmp(tokens[2], "-set")) {
+            sr = true;
+        }
+        else if (!strcmp(tokens[2], "-reset")) {
+            sr = false;
+        }
 
-    // }
+        if (!strcmp(tokens[1] + 1, "pcr")) {
+            spc_pcr();
+        }
+        else if (!strcmp(tokens[1] + 1, "slm")) {
+            spc_slm(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "sps")) {
+            spc_sps(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "atn")) {
+            spc_atn(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "imo")) {
+            spc_imo(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "ratn")) {
+            spc_ratn();
+        }
+        else if (!strcmp(tokens[1] + 1, "dpx")) {
+            spc_dpx(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "cot")) {
+            spc_cot(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "rfd")) {
+            spc_rfd();
+        }
+        else if (!strcmp(tokens[1] + 1, "pao")) {
+            // spc_pao();
+        }
+        else if (!strcmp(tokens[1] + 1, "cls")) {
+            spc_cls();
+        }
+        else if (!strcmp(tokens[1] + 1, "cja")) {
+            spc_cja();
+        }
+        else if (!strcmp(tokens[1] + 1, "ras")) {
+            spc_ras();
+        }
+        else if (!strcmp(tokens[1] + 1, "psr")) {
+            spc_psr();
+        }
+        else if (!strcmp(tokens[1] + 1, "cnp")) {
+            spc_cnp();
+        }
+        else if (!strcmp(tokens[1] + 1, "rmf")) {
+            spc_rmf(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "sls")) {
+            uint8_t slsarg = strtoul(tokens[2] + 1, NULL, 10);
+            spc_sls(slsarg);
+        }
+        else if (!strcmp(tokens[1] + 1, "ieee")) {
+            spc_ieee();
+        }
+        else if (!strcmp(tokens[1] + 1, "rpa")) {
+            spc_rpa();
+        }
+        else if (!strcmp(tokens[1] + 1, "r6a")) {
+            spc_r6a();
+        }
+        else if (!strcmp(tokens[1] + 1, "mode")) {
+            uint8_t mode = strtoul(tokens[2] + 1, NULL, 10);
+            spc_mode(mode);
+        }
+        else if (!strcmp(tokens[1] + 1, "4b5")) {
+            spc_4b5(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "rsi")) {
+            spc_rsi();
+        }
+        else if (!strcmp(tokens[1] + 1, "sde")) {
+            spc_sde(sr);
+        }
+        else if (!strcmp(tokens[1] + 1, "dbs")) {
+            spc_dbs();
+        }
+        else if (!strcmp(tokens[1] + 1, "dbc")) {
+            spc_dbc();
+        }
+        else {
+            puts("invalid special command");
+        }
+    }
     else if (!strcmp(tokens[0], commandtok[3])) { //reset
         printf("selected reset\n");
         //reset sets the 15th bit
@@ -351,12 +440,12 @@ static inline void printhelp(void) {
     puts("18. report partner ability <rpa>");
     puts("19. report register 6 direct <r6a>");
     puts("20. write mode to reg 18 <mode>");
-    puts("21. report autonegotiation <datn>");
-    puts("22. set/reset 4b5b <4b5>");
-    puts("23. report speed indication from reg 31 <rsi>");
-    puts("24. set/reset scramble disable <sde> (set disables scrambling)");
-    puts("25. decode basic status <dbs>");
-    puts("26. decode basic control <dbc>");
+    puts("21. set/reset 4b5b <4b5>");
+    puts("22. report speed indication from reg 31 <rsi>");
+    puts("23. set/reset scramble disable <sde> (set disables scrambling)");
+    puts("24. decode basic status <dbs>");
+    puts("25. decode basic control <dbc>");
+    puts("26. Report autonegotiation status <ras>");
     puts("");
     puts("b. command syntax");
     puts("1. raww -> raw bitmask write");
@@ -449,25 +538,28 @@ static inline bool spc_pcr(void) {
 static inline bool spc_slm(bool sr) {
     puts("LoopBack-Mode Toggle");
     uint16_t bitmask = MDIO_READ_CYCLE(0x00);
-    bitmask = bitmask | (sr ? 0x4000 : 0x0000);
+    bitmask = sr ? (0x4000 | bitmask) : ((~0x4000) & bitmask);
     MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_sps(bool sr) {
     puts("10/100mbps Speed Toggle");
     uint16_t bitmask = MDIO_READ_CYCLE(0x00);
-    bitmask = bitmask | (sr ? 0x2000 : 0x0000);
+    // bitmask = bitmask | (sr ? 0x2000 : 0x0000);
+    bitmask = sr ? (0x2000 | bitmask) : ((~0x2000) & bitmask);
     MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_atn(bool sr) {
     puts("Auto Negotiation Toggle");
     uint16_t bitmask = MDIO_READ_CYCLE(0x00);
-    bitmask = bitmask | (sr ? 0x1000 : 0x0000);
+    // bitmask = bitmask | (sr ? 0x1000 : 0x0000);
+    bitmask = sr ? (0x1000 | bitmask) : ((~0x1000) & bitmask);
     MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_imo(bool sr) {
     puts("Isolattion Toggle for PHY");
     uint16_t bitmask = MDIO_READ_CYCLE(0x00);
-    bitmask = bitmask | (sr ? 0x0400 : 0x0000);
+    // bitmask = bitmask | (sr ? 0x0400 : 0x0000);
+    bitmask = sr ? (0x0400 | bitmask) : ((~0x0400) & bitmask);
     MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_ratn(void) {
@@ -479,70 +571,168 @@ static inline bool spc_ratn(void) {
 static inline bool spc_dpx(bool sr) {
     puts("Duplex Mode Toggle");
     uint16_t bitmask = MDIO_READ_CYCLE(0x00);
-    bitmask = bitmask | (sr ? 0x0100 : 0x0000);
+    // bitmask = bitmask | (sr ? 0x0100 : 0x0000);
+    bitmask = sr ? (0x40100 | bitmask) : ((~0x0100) & bitmask);
     MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_cot(bool sr) {
     puts("Collision Test Toggle");
     uint16_t bitmask = MDIO_READ_CYCLE(0x00);
-    bitmask = bitmask | (sr ? 0x0080 : 0x0000);
+    // bitmask = bitmask | (sr ? 0x0080 : 0x0000);
+    bitmask = sr ? (0x0080 | bitmask) : ((~0x0080) & bitmask);
     MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_rfd(void) {
     puts("checking Remote Fault");
     uint16_t bitmask = MDIO_READ_CYCLE(0x01);
-    bitmask = bitmask & 0100;
-    printf("The current Remote fault is %d", (bitmask > 0));
+    bitmask = bitmask & 0010;
+    printf("The current Remote fault is %d\n", (bitmask > 0));
 }
-static inline bool spc_pao(void) {
-
+static inline bool spc_ras(void) {
+    puts("checking Autonegociation status");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x01);
+    bitmask = bitmask & 0002;
+    printf("The current Autonegotiation Status is %d\n", (bitmask > 0));
 }
 static inline bool spc_cls(void) {
-
+    puts("checking Link Status");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x01);
+    bitmask = bitmask & 0004;
+    printf("The current Link Status is %d\n", (bitmask > 0));
 }
 static inline bool spc_cja(void) {
-
+    puts("checking Jabber Status");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x01);
+    bitmask = bitmask & 0002;
+    printf("The current Jabber Status is %d\n", (bitmask > 0));
 }
 static inline bool spc_psr(void) {
-
+    puts("Checking Mode Control/Status Register");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x11);
+    printf("Mode Register status is -> %04x\n", bitmask);
 }
 static inline bool spc_cnp(void) {
-
+    puts("checking Jabber Status");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x01);
+    bitmask = bitmask & 0002;
+    printf("The current Jabber Status is %d\n", (bitmask > 0));
 }
 static inline bool spc_rmf(bool sr) {
-
+    puts("Checing Next Page Ability");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x01);
+    bitmask = bitmask & 0004;
+    printf("The Current Next Page Ability is %d\n", (bitmask > 0));
 }
 static inline bool spc_sls(uint8_t option) {
-
+    //bitmasks -0 -> 0x0100 (100btxfd)
+    //-1 -> 0x0080 100btx
+    //-2 -> 0x0040 10btfd
+    //-3 -> 0x0020 10bt
+    uint16_t bitmask = MDIO_READ_CYCLE(0x04);
+    if (option == 0) {
+        puts("specified speed was 100base-TX FULL DUPLEX");
+        bitmask = bitmask | 0x0100;
+    }
+    else if (option == 1) {
+        puts("specified speed was 100base-TX HALF DUPLEX");
+        bitmask = bitmask | 0x0080;
+    }
+    else if (option == 2) {
+        puts("specified speed was 10base-T FULL DUPLEX");
+        bitmask = bitmask | 0x0040;
+    }
+    else if (option == 3) {
+        puts("specified speed was 10base-T HALF DUPLEX");
+        bitmask = bitmask | 0x0020;
+    }
+    else {
+        puts("specify a link speed");
+    }
+    MDIO_WRITE_CYCLE(0x04, bitmask);
 }
 static inline bool spc_ieee(void) {
-
+    puts("IEEE selector field");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x04);
+    bitmask = bitmask & 0x001f;
+    printf("IEEE selector field is %02x\n", bitmask);
 }
 static inline bool spc_rpa(void) {
-
+    puts("Reporting Partner Ability");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x05);
+    bitmask = (bitmask & 0x01e0) >> 5;
+    printf("Partner ability is %02x\n", bitmask);
+    puts("8 = 100 base tx full duplex");
+    puts("4 = 100 base tx half duplex");
+    puts("2 = 10 base tx full duplex");
+    puts("1 = 10 base tx half duplex");
 }
 static inline bool spc_r6a(void) {
-
+    puts("register 6 direct read");
+    uint16_t bitmask = MDIO_READ_CYCLE(0x06);
+    printf("data in 6th register is field is %04x\n", bitmask);
 }
 static inline bool spc_mode(uint8_t mode) {
-
-}
-static inline bool spc_datn(void) {
-
+    puts("Mode [2:0] register");
+    mode = mode << 5;
+    //filtering invalid modes
+    mode = mode & 0x00e0;
+    uint16_t bitmask = MDIO_READ_CYCLE(0x12);
+    //011100000
+    //100011111 -> 8f
+    bitmask = bitmask & 0xff8f;
+    bitmask = bitmask | mode;
+    MDIO_WRITE_CYCLE(0x12, bitmask);
+    puts("mode changed successfully");
 }
 static inline bool spc_4b5(bool sr) {
-
+    puts("4b5 Encoding toggle");
+    uint16_t bitmask = MDIO_READ_CYCLE(31);
+    bitmask = sr ? (0x0040 | bitmask) : ((~0x0040) & bitmask);
+    MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_rsi(void) {
+    uint16_t bitmask = MDIO_READ_CYCLE(31);
+    bitmask = (bitmask >> 2) & 0x0007;
+    printf("HCDSPEED value:%01x\n", bitmask);
+    puts("[0x1]=10Mbps Half-duplex");
+    puts("[0x5]=10Mbps Full-duplex");
+    puts("[0x2]=100Base-TX Half-duplex");
+    puts("[0x6]=100Base-TX Full-duplex");
 
 }
 static inline bool spc_sde(bool sr) {
-
+    puts("4b5 Encoding toggle");
+    uint16_t bitmask = MDIO_READ_CYCLE(31);
+    bitmask = sr ? (0x0040 | bitmask) : ((~0x0040) & bitmask);
+    MDIO_WRITE_CYCLE(0x00, bitmask);
 }
 static inline bool spc_dbs(void) {
-
+    puts("Decode basic status");
+    uint16_t bitmask = MDIO_READ_CYCLE(0);
+    printf("100Base-T4: %d\n", (bitmask & 0x8000) ? 1 : 0);
+    printf("100Base-TX Full Duplex: %d\n", (bitmask & 0x4000) ? 1 : 0);
+    printf("100Base-TX Half Duplex: %d\n", (bitmask & 0x2000) ? 1 : 0);
+    printf("10Base-T Full Duplex: %d\n", (bitmask & 0x1000) ? 1 : 0);
+    printf("10Base-T Half Duplex: %d\n", (bitmask & 0x0800) ? 1 : 0);
+    printf("A/N Complete: %d\n", (bitmask & 0x0020) ? 1 : 0);
+    printf("Remote Fault: %d\n", (bitmask & 0x0010) ? 1 : 0);
+    printf("A/N Ability: %d\n", (bitmask & 0x0008) ? 1 : 0);
+    printf("Link Status: %d\n", (bitmask & 0x0004) ? 1 : 0);
+    printf("Jabber Detect: %d\n", (bitmask & 0x0002) ? 1 : 0);
+    printf("Extended Capability: %d\n", (bitmask & 0x0001) ? 1 : 0);
 }
 static inline bool spc_dbc(void) {
-
+    puts("Decode basic control");
+    uint16_t bitmask = MDIO_READ_CYCLE(0);
+    // Control Register: Register 0 (Basic)
+    printf("Reset: %d\n", (bitmask & 0x8000) ? 1 : 0);
+    printf("Loopback: %d\n", (bitmask & 0x4000) ? 1 : 0);
+    printf("Speed Select: %d\n", (bitmask & 0x2000) ? 1 : 0);
+    printf("A/N Enable: %d\n", (bitmask & 0x1000) ? 1 : 0);
+    printf("Power Down: %d\n", (bitmask & 0x0800) ? 1 : 0);
+    printf("Isolate: %d\n", (bitmask & 0x0400) ? 1 : 0);
+    printf("Restart A/N: %d\n", (bitmask & 0x0200) ? 1 : 0);
+    printf("Duplex Mode: %d\n", (bitmask & 0x0100) ? 1 : 0);
+    printf("Collision Test: %d\n", (bitmask & 0x0080) ? 1 : 0);
 }
 #endif

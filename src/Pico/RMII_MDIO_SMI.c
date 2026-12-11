@@ -31,9 +31,9 @@ int main() {
     bool worked;
     //inf loop
     while (true) {
-        printf("ts\n");
         inputbuf = getstring();
         led_set(true);
+        //replace the /n end of string with null character
         for (uint8_t i = 0; i < 30;i++) {
             if (inputbuf[i] == '\n') {
                 inputbuf[i] = '\0';
