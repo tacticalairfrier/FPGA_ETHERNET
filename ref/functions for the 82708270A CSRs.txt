@@ -1,0 +1,79 @@
+functions for the 8270/8270A Control and Status registers
+
+a. special commands
+1. poll status register (register 1)<pcr>
+2. set/reset loopback mode <slm>
+3. set/reset speed 100/10 (set = 100, reset = 10) <sps>
+4. set/reset auto negotiation <atn>
+5. set/reset isolated mode <imo>
+6. restart the autonegotiation process <ratn>
+7. set/reset duplex mode <dpx>
+8. set/reset collison test <cot>
+9. check remote fault detected <rfd>
+10. check pause operation <pao>
+11. check link status <cls>
+12. check jabber <cja>
+13. poll mode/status register <psr>
+14. check next page capablity <cnp>
+15. set/reset remote fault <rmf>
+16. set link speed -> 100base-tx full duplex -0 <sls> -<opt>
+                      100base-tx             -1
+                      10base-t full duplex   -2
+                      10base-t               -3
+17. selector field ieee 802.3 <ieee>
+18. report partner ability <rpa>
+19. report register 6 direct <r6a>
+20. write mode to reg 18 <mode>
+21. report autonegotiation <datn>
+22. set/reset 4b5b <4b5>
+23. report speed indication from reg 31 <rsi>
+24. set/reset scramble disable <sde> (set disables scrambling)
+25. decode basic status <dbs>
+26. decode basic control <dbc>
+b. command syntax
+1. raww -> raw bitmask write
+2. rawr -> raw bitmask read
+3. spc -> special commands (defined above)
+4. reset -> reset the phy
+5. powerdown -> powerdown the phy
+6. powerup -> powerup the phy
+7. powercycle -> power cycle the phy and reset
+8. help -> reference command list
+
+
+c. example:
+raww <0xhexbitmask> <0x5bit reg address> -<FLAGS>
+
+flags for raw writes
+-r -> read back the register which was written (read)
+-rb -> print the old and new bitmasks to that register (readback)
+
+d. example:
+rawr <0x5bit reg address>
+
+e. example:
+spc -<special command> -<set/reset> -<flags>
+or if the special command doesnt need set/reset
+spc -<special command>
+if the special command is speed
+spc -sls <0/1/2/3>
+
+flags for special writes
+-r -> read back the register which was written (read)
+-rb -> print the old and new bitmasks to that register (readback)
+
+f. example:
+reset (as is)
+
+g. example:
+powerdown (as is)
+
+example:
+powerup (as is)
+
+h. example:
+powercycle -T=<time> in ms for restart>
+default time is 1000ms
+
+i. example:
+help -> prints this
