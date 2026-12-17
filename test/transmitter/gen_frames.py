@@ -5,8 +5,8 @@
 
 Usage: python3 gen_frames.py [N] [outfile]    (defaults: 1000 frames.csv)
 
-frame = dst(6) + src(6) + length(2) + payload + pad + FCS(4), as hex,
-in wire byte order. Preamble and SFD are not included.
+frame = preamble(7) + SFD(1) + dst(6) + src(6) + length(2) + payload + pad + FCS(4),
+as hex, in wire byte order. FCS and frame_bytes exclude preamble and SFD.
 """
 import csv
 import os
@@ -16,6 +16,7 @@ import zlib
 
 MIN_LEN, MAX_LEN = 42, 1500   # payload length range
 MIN_DATA = 46                 # payload + pad minimum for an untagged frame
+PREAMBLE_SFD = b"\x55" * 7 + b"\xd5"
 
 rng = random.SystemRandom()   # backed by os.urandom
 
@@ -51,7 +52,7 @@ def main():
                     "length", "frame_bytes", "crc"])
         for i in range(1, n + 1):
             dst, src, length, frame, fcs = make_frame()
-            w.writerow([i, frame.hex(), fmt_mac(src), fmt_mac(dst),
+            w.writerow([i, (PREAMBLE_SFD + frame).hex(), fmt_mac(src), fmt_mac(dst),
                         length, len(frame), fcs.hex()])
 
     print(f"wrote {n} frames to {out}")
