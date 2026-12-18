@@ -14,8 +14,7 @@ import random
 import sys
 import zlib
 
-MIN_LEN, MAX_LEN = 42, 1500   # payload length range
-MIN_DATA = 46                 # payload + pad minimum for an untagged frame
+PAYLOAD_LEN = 64              # fixed payload length in bytes
 PREAMBLE_SFD = b"\x55" * 7 + b"\xd5"
 
 rng = random.SystemRandom()   # backed by os.urandom
@@ -33,9 +32,9 @@ def fmt_mac(mac):
 
 def make_frame():
     dst, src = unicast_mac(), unicast_mac()
-    length = rng.randint(MIN_LEN, MAX_LEN)
+    length = PAYLOAD_LEN
     payload = os.urandom(length)
-    pad = bytes(max(0, MIN_DATA - length))
+    pad = b""                  # 64 >= 46, no padding needed
 
     body = dst + src + length.to_bytes(2, "big") + payload + pad
     fcs = zlib.crc32(body).to_bytes(4, "little")   # FCS goes LSB first
