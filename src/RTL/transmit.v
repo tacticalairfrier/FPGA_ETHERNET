@@ -1,5 +1,6 @@
 `define TRUE 1'b1
 `define FALSE 1'b0
+`default_nettype none
 
 module transmit(
     input wire sysclk, phyclk, //fpga system clock and rmii phy clock at 50mhz
@@ -21,11 +22,11 @@ module transmit(
 // localparam IDLE = 3'b001, ADATA = 3'b010, RDATA = 3'b100; //(adata = accepting data)
 localparam INIT = 2'b11;
 //rdata = rejecting data
+reg [7:0] inputreg, shiftregister;
 assign TX_EN = inframe;
 assign TXD = shiftregister[1:0];
 wire [7:0] nextshiftregister = {2'b00, shiftregister[7:2]};
 //input register is synchronous with the system clokc 
-reg [7:0] inputreg, shiftregister;
 // reg [2:0] state, nextstate;
 reg [1:0] counter;
 wire [1:0] decrcounter = counter - 1;
@@ -38,9 +39,10 @@ assign busy = (counter>0);
 //sysclk owns the register
 always@(posedge sysclk, negedge reset) begin
     if(!reset) inputreg = 8'h00;
-    else begin
-        if(ready) inputreg = inbus;
-    end
+    // else begin
+    //     if(ready) inputreg = inbus;
+    // end
+    else if(ready) inputreg = inbus;
 end
 //phyclk owns the finite state machine
 always@(posedge phyclk, negedge reset) begin
@@ -49,11 +51,15 @@ always@(posedge phyclk, negedge reset) begin
     end 
     else if(!inframe)begin
         shiftregister = 8'h00;
+        counter = 2'b00;
     end
     else begin
+        counter = decrcounter; 
         if(reboot) shiftregister = inputreg;
-        counter = decrcounter; //ideally it should just underflow but lets see
+        else begin
+        //ideally it should just underflow but lets see
         shiftregister = nextshiftregister;
+        end
     end
 end
 endmodule
