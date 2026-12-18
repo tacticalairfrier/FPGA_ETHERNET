@@ -38,27 +38,27 @@ assign busy = (counter>0);
 //so to stay synchronous update the input register when the controller is busy or des
 //sysclk owns the register
 always@(posedge sysclk, negedge reset) begin
-    if(!reset) inputreg = 8'h00;
+    if(!reset) inputreg <= 8'h00;
     // else begin
     //     if(ready) inputreg = inbus;
     // end
-    else if(ready) inputreg = inbus;
+    else if(ready) inputreg <= inbus;
 end
 //phyclk owns the finite state machine
 always@(posedge phyclk, negedge reset) begin
     if(!reset)begin
-        shiftregister = 8'h00;
+        shiftregister <= 8'h00;
     end 
     else if(!inframe)begin
-        shiftregister = 8'h00;
-        counter = 2'b00;
+        shiftregister <= 8'h00;
+        counter <= 2'b00;
     end
     else begin
-        counter = decrcounter; 
-        if(reboot) shiftregister = inputreg;
+        counter <= decrcounter; 
+        if(reboot) shiftregister <= inputreg;
         else begin
         //ideally it should just underflow but lets see
-        shiftregister = nextshiftregister;
+        shiftregister <= nextshiftregister;
         end
     end
 end
